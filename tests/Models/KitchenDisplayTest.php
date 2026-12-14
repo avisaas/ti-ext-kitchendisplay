@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IgniterLabs\KitchenDisplay\Tests\Models;
 
+use Igniter\Admin\Models\Status;
 use IgniterLabs\KitchenDisplay\Models\KitchenDisplay;
 use Illuminate\Support\Collection;
 
@@ -38,6 +39,32 @@ it('returns default board columns when board_columns is null', function(): void 
         ->and($boardColumns[2]['code'])->toBe('ready')
         ->and($boardColumns[3]['code'])->toBe('completed')
         ->and($boardColumns[4]['code'])->toBe('on-hold');
+});
+
+it('maps the ready and on hold default columns to the delivery and pending statuses', function(): void {
+    $delivery = Status::query()->isForOrder()->where('status_name', 'Delivery')->first()
+        ?? Status::factory()->create(['status_for' => 'order', 'status_name' => 'Delivery']);
+    $pending = Status::query()->isForOrder()->where('status_name', 'Pending')->first()
+        ?? Status::factory()->create(['status_for' => 'order', 'status_name' => 'Pending']);
+
+    $boardColumns = collect(KitchenDisplay::factory()->create(['board_columns' => null])->board_columns)->keyBy('code');
+
+    expect($boardColumns['ready']['statusId'])->toBe($delivery->getKey())
+        ->and($boardColumns['ready']['isVisible'])->toBeTrue()
+        ->and($boardColumns['on-hold']['statusId'])->toBe($pending->getKey())
+        ->and($boardColumns['on-hold']['isVisible'])->toBeTrue();
+});
+
+it('hides a default column whose status cannot be found', function(): void {
+    Status::query()->isForOrder()->whereIn('status_name', ['Delivery', 'Pending'])->delete();
+    Status::query()->isForOrder()->whereKey([4, 2])->delete();
+
+    $boardColumns = collect(KitchenDisplay::factory()->create(['board_columns' => null])->board_columns)->keyBy('code');
+
+    expect($boardColumns['ready']['statusId'])->toBeNull()
+        ->and($boardColumns['ready']['isVisible'])->toBeFalse()
+        ->and($boardColumns['on-hold']['statusId'])->toBeNull()
+        ->and($boardColumns['on-hold']['isVisible'])->toBeFalse();
 });
 
 it('returns custom board columns when board_columns is set', function(): void {
