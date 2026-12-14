@@ -29,6 +29,8 @@
         }
 
         this.$el.on('click', '[data-control="wait-time"]', $.proxy(this.onWaitTimeClick, this));
+        this.$el.on('click', '[data-control="save-custom-time"]', $.proxy(this.onSaveCustomTimeClick, this));
+        this.$el.on('submit', '.modal form', $.proxy(this.onSaveCustomTimeClick, this));
         this.$el.on('click', '[data-control="item-status"]', $.proxy(this.onStatusUpdateClick, this));
         this.$el.on('click', '[data-toggle="card-expand"]', $.proxy(this.onExpandCardClick, this));
 
@@ -164,6 +166,30 @@
                 minutes: $btn.data('minutes')
             }
         });
+    }
+
+    KitchenDisplay.prototype.onSaveCustomTimeClick = function (event) {
+        event.preventDefault();
+
+        const $form = $(event.currentTarget).closest('form'),
+            $modal = $form.closest('.modal'),
+            data = {
+                itemId: $form.find('[name="itemId"]').val(),
+                customTime: $form.find('[name="customTime"]').val()
+            };
+
+        // The refreshed board replaces the dialog, so close it before sending.
+        const send = function () {
+            $.request('onUpdateWaitTime', {data: data});
+        };
+
+        const modal = window.bootstrap ? bootstrap.Modal.getInstance($modal[0]) : null;
+        if (modal && $modal.hasClass('show')) {
+            $modal.one('hidden.bs.modal', send);
+            modal.hide();
+        } else {
+            send();
+        }
     }
 
     KitchenDisplay.prototype.onExpandCardClick = function (event) {
