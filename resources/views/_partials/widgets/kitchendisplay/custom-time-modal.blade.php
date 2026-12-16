@@ -15,7 +15,6 @@
                  'id'     => 'custom-time-form',
                  'role'   => 'form',
                  'method' => 'POST',
-                'data-request' => $this->alias.'::onUpdateWaitTime',
              ]) !!}
             <div class="modal-body">
                 <div class="mb-3">
@@ -45,6 +44,7 @@
                     type="button"
                     class="btn btn-primary"
                     id="saveCustomTimeBtn"
+                    data-control="save-custom-time"
                 >{{ lang('igniterlabs.kitchendisplay::default.text_save') }}</button>
             </div>
             {!! form_close() !!}

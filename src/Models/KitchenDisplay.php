@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IgniterLabs\KitchenDisplay\Models;
 
+use Igniter\Admin\Models\Status;
 use Igniter\Flame\Database\Factories\HasFactory;
 use Igniter\Flame\Database\Model;
 use Igniter\Local\Models\Concerns\Locationable;
@@ -38,7 +39,14 @@ class KitchenDisplay extends Model
 
     public function getBoardColumnsAttribute($value)
     {
-        return json_decode((string)$value ?: '', true) ?: [
+        if ($columns = json_decode((string)$value ?: '', true)) {
+            return $columns;
+        }
+
+        $readyStatusId = static::findDefaultOrderStatusId('Delivery', 4);
+        $onHoldStatusId = static::findDefaultOrderStatusId('Pending', 2);
+
+        return [
             [
                 'code' => 'new',
                 'label' => lang('igniterlabs.kitchendisplay::default.text_board_column_new'),
@@ -54,8 +62,8 @@ class KitchenDisplay extends Model
             [
                 'code' => 'ready',
                 'label' => lang('igniterlabs.kitchendisplay::default.text_board_column_ready'),
-                'statusId' => null,
-                'isVisible' => true,
+                'statusId' => $readyStatusId,
+                'isVisible' => !is_null($readyStatusId),
             ],
             [
                 'code' => 'completed',
@@ -66,10 +74,22 @@ class KitchenDisplay extends Model
             [
                 'code' => 'on-hold',
                 'label' => lang('igniterlabs.kitchendisplay::default.text_board_column_on_hold'),
-                'statusId' => null,
-                'isVisible' => true,
+                'statusId' => $onHoldStatusId,
+                'isVisible' => !is_null($onHoldStatusId),
             ],
         ];
+    }
+
+    /**
+     * Find the order status a default board column starts with: the seeded status
+     * by name, then by its seeded id. Returns null when neither exists.
+     */
+    protected static function findDefaultOrderStatusId(string $name, int $seededId): ?int
+    {
+        $statusId = Status::query()->isForOrder()->where('status_name', $name)->value('status_id')
+            ?? Status::query()->isForOrder()->whereKey($seededId)->value('status_id');
+
+        return $statusId ? (int)$statusId : null;
     }
 
     public function getVisibleBoardColumns(): Collection
