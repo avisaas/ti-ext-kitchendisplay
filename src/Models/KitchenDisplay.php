@@ -9,16 +9,18 @@ use Igniter\Flame\Database\Factories\HasFactory;
 use Igniter\Flame\Database\Model;
 use Igniter\Local\Models\Concerns\Locationable;
 use Igniter\Local\Models\Location;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Support\Collection;
 
+#[Unguarded]
+#[Table(name: 'kitchen_displays')]
 class KitchenDisplay extends Model
 {
     use HasFactory;
     use Locationable;
 
     public const string LOCATIONABLE_RELATION = 'locations';
-
-    protected $table = 'kitchen_displays';
 
     public $timestamps = true;
 
@@ -28,8 +30,6 @@ class KitchenDisplay extends Model
         'board_columns' => 'array',
         'hidden_card_fields' => 'array',
     ];
-
-    protected $guarded = [];
 
     public $relation = [
         'morphToMany' => [

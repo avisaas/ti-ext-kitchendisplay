@@ -16,7 +16,7 @@ class KitchenDisplayFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $this->faker->words(3, true),
+            'title' => fake()->words(3, true),
             'order_types' => null,
             'menu_categories' => null,
             'orders_limit' => 20,
